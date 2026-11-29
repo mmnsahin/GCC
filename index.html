@@ -66,6 +66,29 @@ h1{font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.12;margin:0 0 32px;font-weig
 #duyuru button{width:100%;padding:10px;background:transparent;border:1px solid var(--scrub);border-radius:8px;color:var(--scrub);font-weight:600;cursor:pointer}
 #duyuru button:hover{background:var(--scrub-tint)}
 
+/* Tek seferlik şov */
+#duyuru.sov{width:min(380px,calc(100% - 32px));padding:30px 24px 22px;text-align:center;color:#fff;border:2px solid #F3C969;border-radius:20px;outline:1px solid rgba(243,201,105,.55);outline-offset:5px;background:radial-gradient(circle at 50% 0,#24508A,#0F2747 70%);box-shadow:0 0 60px rgba(243,201,105,.45),0 20px 60px rgba(0,0,0,.5);animation:sov-gir .7s cubic-bezier(.2,1.4,.4,1) backwards}
+#duyuru.sov::backdrop{background:rgba(6,14,28,.78)}
+#duyuru.sov h2{margin:0;font-family:"Great Vibes",var(--serif);font-weight:400;font-size:clamp(2.2rem,11vw,3rem);line-height:1.2;color:#F3C969;text-shadow:0 0 18px rgba(243,201,105,.55)}
+#duyuru.sov p{margin:6px -18px 22px;font-family:var(--serif);font-size:min(1rem,3.6vw);line-height:1.6}
+#duyuru.sov button{background:#F3C969;border-color:#F3C969;color:#0F2747;border-radius:999px}
+#duyuru.sov button:hover{background:#FFDC8A}
+#duyuru.sov button:focus-visible{outline-color:#fff}
+#duyuru-not{width:min(260px,calc(100% - 32px));padding:18px;text-align:center;background:var(--card);color:var(--ink);border:2px solid #F3C969;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#duyuru-not::backdrop{background:rgba(0,0,0,.45)}
+#duyuru-not p{margin:0 0 14px;font-weight:600;overflow-wrap:anywhere}
+#duyuru-not button{padding:7px 22px;background:transparent;border:1px solid var(--scrub);border-radius:999px;color:var(--scrub);font-weight:600;cursor:pointer}
+#duyuru-not button:hover{background:var(--scrub-tint)}
+.ekg{display:block;width:100%;margin:6px 0}
+.ekg path{fill:none;stroke:#FF7A90;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:ekg-ciz 2s .5s ease-in-out backwards}
+.konfeti{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.konfeti i{position:absolute;top:-20px;width:8px;height:13px;opacity:0;animation:konfeti-dus linear forwards}
+.konfeti i.kalp{width:auto;height:auto;font-style:normal;font-size:18px;line-height:1;color:#FF7A90}
+@keyframes sov-gir{from{opacity:0;transform:scale(.6) translateY(30px)}}
+@keyframes ekg-ciz{from{stroke-dashoffset:1}}
+@keyframes konfeti-dus{0%{opacity:1;transform:translate(0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--kayma),105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){#duyuru.sov,.ekg path{animation:none}.konfeti{display:none}}
+
 @media (prefers-reduced-motion:reduce){.gbody,.gbtn .arr,.menu a{transition:none}}
 </style>
 </head>
@@ -124,6 +147,50 @@ document.getElementById('evb').addEventListener('click',()=>{evbov.hidden=false}
 evbov.addEventListener('click',()=>{evbov.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')evbov.hidden=true});
 
+// Tek seferlik şov: yalnızca özeti SOV_METNI olan duyuru süslü görünür, metin değişince sade hale döner.
+const SOV_METNI='g7dxzk',SOV_ISIM='Nefise Naz Saraylı';
+function sovHazirla(kutu,metin){
+  const yazi=document.createElement('link');
+  yazi.rel='stylesheet';
+  yazi.href='https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap';
+  document.head.append(yazi);
+
+  // İsim üstte büyük yazılır; cümlenin kalanı altta, ismin yerine "onun" gelir.
+  const [once,sonra]=metin.split(SOV_ISIM);
+  document.getElementById('duyuru-metin').textContent=(once+'onun'+sonra).replace(' kullanılacağı','\nkullanılacağı');
+  const baslik=document.getElementById('duyuru-baslik');
+  baslik.textContent=SOV_ISIM;
+  baslik.insertAdjacentHTML('afterend','<svg class="ekg" viewBox="0 0 300 48" aria-hidden="true"><path pathLength="1" d="M0 26H70l8-7 8 7h14l7 8 11-31 12 40 8-17h16q10-14 20 0h126"/></svg>');
+  kutu.classList.add('sov');
+
+  const renkler=['#F3C969','#FF7A90','#8DB8EA','#FFFFFF'];
+  const konfeti=document.createElement('div');
+  konfeti.className='konfeti';
+  konfeti.setAttribute('aria-hidden','true');
+  for(let i=0;i<90;i++){
+    const p=document.createElement('i');
+    if(i%9===0){p.textContent='♥';p.className='kalp'}
+    else p.style.background=renkler[i%renkler.length];
+    p.style.left=Math.random()*100+'%';
+    p.style.animationDelay=.8+Math.random()*1.6+'s';
+    p.style.animationDuration=2.6+Math.random()*2+'s';
+    p.style.setProperty('--kayma',(Math.random()*160-80)+'px');
+    konfeti.append(p);
+  }
+  kutu.append(konfeti);
+
+  // Süslü kutu kapanınca ikinci, küçük kutu açılır.
+  kutu.addEventListener('close',()=>{
+    const not=document.createElement('dialog');
+    not.id='duyuru-not';
+    not.setAttribute('aria-labelledby','duyuru-not-metin');
+    not.innerHTML='<p id="duyuru-not-metin">Memine sordugun sorulari unutmadim gfkjdlkfgjldfkg</p><form method="dialog"><button>Kapat</button></form>';
+    not.addEventListener('close',()=>not.remove());
+    document.body.append(not);
+    not.showModal();
+  });
+}
+
 // Duyuru: duyuru.txt'nin ilk karakteri 1 ise açık, 0 ise kapalı; kalanı duyuru metni.
 // Kapatılan metnin özeti cookie'de tutulur, metin değişince duyuru yeniden görünür.
 fetch('duyuru.txt',{cache:'no-store'})
@@ -134,11 +201,13 @@ fetch('duyuru.txt',{cache:'no-store'})
     if(t[0]!=='1'||!metin)return;
     let h=5381;
     for(const c of metin)h=(h*33^c.codePointAt(0))>>>0;
-    const kayit='gc_duyuru='+h.toString(36);
+    const sov=h.toString(36)===SOV_METNI;
+    const kayit='gc_duyuru='+h.toString(36)+(sov?'-sov':'');
     if(document.cookie.split('; ').includes(kayit))return;
     const kutu=document.getElementById('duyuru');
     document.getElementById('duyuru-metin').textContent=metin;
     kutu.addEventListener('close',()=>{document.cookie=kayit+'; max-age=31536000; SameSite=Lax'});
+    if(sov)sovHazirla(kutu,metin);
     kutu.showModal();
   })
   .catch(()=>{});
