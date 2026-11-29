@@ -148,7 +148,7 @@ evbov.addEventListener('click',()=>{evbov.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')evbov.hidden=true});
 
 // Tek seferlik şov: yalnızca özeti SOV_METNI olan duyuru süslü görünür, metin değişince sade hale döner.
-const SOV_METNI='g7dxzk',SOV_ISIM='Nefise Naz Saraylı';
+const SOV_METNI='g0mrt1',SOV_ISIM='Nefise Naz Saraylı';
 function sovHazirla(kutu,metin){
   const yazi=document.createElement('link');
   yazi.rel='stylesheet';
@@ -184,7 +184,7 @@ function sovHazirla(kutu,metin){
     const not=document.createElement('dialog');
     not.id='duyuru-not';
     not.setAttribute('aria-labelledby','duyuru-not-metin');
-    not.innerHTML='<p id="duyuru-not-metin">Memine sordugun sorulari unutmadim gfkjdlkfgjldfkg</p><form method="dialog"><button>Kapat</button></form>';
+    not.innerHTML='<p id="duyuru-not-metin">Bu arada Memine sordugun sorulari unutmadim gfkjdlkfgjldfkg</p><form method="dialog"><button>Kapat</button></form>';
     not.addEventListener('close',()=>not.remove());
     document.body.append(not);
     not.showModal();
